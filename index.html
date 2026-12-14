@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>VBin - File Hosting</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">VBin<span>.</span></a>
+    <span class="tag">SIMPLE FILE HOSTING</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">YOUR FILES. YOUR LINKS.</p>
+      <h1>Share files.<br><span>Without the hassle.</span></h1>
+      <p class="subtitle">Upload a file and get a shareable link in seconds.</p>
+    </section>
+
+    <section class="upload-card">
+      <div id="dropzone" class="dropzone">
+        <div class="upload-icon">↑</div>
+        <h2>Drop your files here</h2>
+        <p>or choose a file from your device</p>
+        <button id="chooseButton" type="button">Choose file</button>
+        <input id="fileInput" type="file" hidden>
+      </div>
+
+      <div id="uploadStatus" class="status" aria-live="polite">
+        Ready for upload.
+      </div>
+
+      <div id="result" class="result" hidden></div>
+    </section>
+
+    <section class="files-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PUBLIC STORAGE</p>
+          <h2>Recent uploads</h2>
+        </div>
+        <button id="refreshButton" class="refresh" type="button">Refresh ↻</button>
+      </div>
+      <div id="fileList" class="file-list">
+        Loading files...
+      </div>
+    </section>
+
+    <section class="api-info">
+      <h2>Built for sharing.</h2>
+      <p>Every upload gets a unique ID and a shareable download link.</p>
+      <a href="api/README.md">API documentation →</a>
+    </section>
+  </main>
+
+  <footer>
+    <span>VBin © 2026</span>
+    <span>Powered by GitHub</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

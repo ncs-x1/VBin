@@ -1,0 +1,9 @@
+name = "vbin-api"
+main = "src/index.js"
+compatibility_date = "2026-12-14"
+
+[vars]
+GITHUB_OWNER = "ncs-x1"
+GITHUB_REPO = "VBin"
+GITHUB_BRANCH = "main"
+MAX_FILE_SIZE = "20971520"
