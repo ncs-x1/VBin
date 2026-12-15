@@ -1,6 +1,6 @@
 # VBin API
 
-Base URL: your deployed Cloudflare Worker URL.
+Base URL: vbin-api.vfilebin.workers.dev
 
 ## Upload
 POST /api/upload
