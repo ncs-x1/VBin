@@ -20,5 +20,10 @@ GET /api/file/:id
 
 Returns metadata for a file.
 
+## Delete
+DELETE /api/file/:id
+
+Deletes the stored file and its metadata.
+
 ## Storage
 Files are stored in the VBin GitHub repository.

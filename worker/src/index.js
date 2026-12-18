@@ -1,6 +1,6 @@
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
@@ -148,6 +148,74 @@ async function getFile(id, env) {
   return response(metadata);
 }
 
+async function deleteFile(id, env) {
+  if (!/^[a-f0-9]{16}$/.test(id)) {
+    return response({ error: "Invalid file ID." }, 400);
+  }
+
+  const metadataResult = await github(env, `database/${id}.json`);
+
+  if (metadataResult.status === 404) {
+    return response({ error: "File not found." }, 404);
+  }
+
+  if (!metadataResult.ok) {
+    return response({ error: "Could not load file metadata." }, 502);
+  }
+
+  const metadataData = await metadataResult.json();
+  const binary = atob(metadataData.content.replace(/\s/g, ""));
+  const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+  const metadata = JSON.parse(new TextDecoder().decode(bytes));
+  const storedName = metadata.storedName;
+
+  if (!storedName || !new RegExp(`^${id}-[a-zA-Z0-9._-]{1,100}$`).test(storedName)) {
+    return response({ error: "Invalid file metadata." }, 500);
+  }
+
+  const fileResult = await github(env, `files/${storedName}`);
+
+  if (fileResult.status === 404) {
+    return response({ error: "Stored file not found." }, 404);
+  }
+
+  if (!fileResult.ok) {
+    return response({ error: "Could not load stored file." }, 502);
+  }
+
+  const fileData = await fileResult.json();
+  const fileDeleteResult = await github(env, `files/${storedName}`, {
+    method: "DELETE",
+    body: JSON.stringify({
+      message: `VBin delete ${id}`,
+      sha: fileData.sha,
+      branch: env.GITHUB_BRANCH || "main",
+    }),
+  });
+
+  if (!fileDeleteResult.ok) {
+    return response({ error: "Could not delete stored file." }, 502);
+  }
+
+  const metadataDeleteResult = await github(env, `database/${id}.json`, {
+    method: "DELETE",
+    body: JSON.stringify({
+      message: `VBin delete metadata ${id}`,
+      sha: metadataData.sha,
+      branch: env.GITHUB_BRANCH || "main",
+    }),
+  });
+
+  if (!metadataDeleteResult.ok) {
+    return response({
+      error: "File deleted, but metadata could not be removed.",
+      id,
+    }, 500);
+  }
+
+  return response({ success: true, id });
+}
+
 async function listFiles(env) {
   const result = await github(env, "database");
 
@@ -192,6 +260,10 @@ export default {
 
       if (match && request.method === "GET") {
         return await getFile(match[1], env);
+      }
+
+      if (match && request.method === "DELETE") {
+        return await deleteFile(match[1], env);
       }
 
       return response({ error: "Endpoint not found." }, 404);
