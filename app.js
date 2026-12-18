@@ -133,13 +133,92 @@ async function loadFiles() {
             ${formatSize(file.size)} · ${new Date(file.uploadedAt).toLocaleString()}
           </div>
         </div>
-        <a href="${escapeHTML(file.downloadUrl)}" target="_blank" rel="noopener">
-          Download →
-        </a>
+        <div class="file-actions">
+          <a href="${escapeHTML(file.downloadUrl)}" target="_blank" rel="noopener">
+            Download →
+          </a>
+          <button
+            class="share-button"
+            type="button"
+            data-action="share"
+            data-url="${escapeHTML(file.downloadUrl)}"
+            data-name="${escapeHTML(file.filename)}"
+          >
+            Share
+          </button>
+          <button
+            class="delete-button"
+            type="button"
+            data-action="delete"
+            data-id="${escapeHTML(file.id)}"
+          >
+            Delete
+          </button>
+        </div>
       </div>
     `).join("");
   } catch (error) {
     fileList.textContent = "Could not load files: " + error.message;
+  }
+}
+
+fileList.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  if (button.dataset.action === "share") {
+    await shareFile(button.dataset.url, button.dataset.name);
+    return;
+  }
+
+  if (button.dataset.action === "delete") {
+    await deleteFile(button.dataset.id, button);
+  }
+});
+
+async function shareFile(url, filename) {
+  const shareData = {
+    title: filename,
+    text: `Download ${filename}`,
+    url,
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+      statusBox.textContent = "Share dialog opened.";
+      return;
+    }
+
+    await navigator.clipboard.writeText(url);
+    statusBox.textContent = "Share link copied!";
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      statusBox.textContent = "Could not share this file.";
+    }
+  }
+}
+
+async function deleteFile(id, button) {
+  if (!window.confirm("Delete this file? This cannot be undone.")) return;
+
+  button.disabled = true;
+  button.textContent = "Deleting...";
+
+  try {
+    const response = await fetch(`${API_BASE}/api/file/${id}`, {
+      method: "DELETE",
+    });
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || "Delete failed.");
+
+    statusBox.textContent = "File deleted.";
+    await loadFiles();
+  } catch (error) {
+    statusBox.textContent = "Could not delete file: " + error.message;
+    button.disabled = false;
+    button.textContent = "Delete";
   }
 }
 
